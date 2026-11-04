@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "501266968526",
+    "project_id": "gastos-e7a73",
+    "storage_bucket": "gastos-e7a73.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:501266968526:android:fe818f820425717646059f",
+        "android_client_info": {
+          "package_name": "br.com.fhcalmeida.despesas_flutter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "501266968526-3ma2f53u3bk5bgd1f044ceacj5023iru.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDJh7U6BelZpdw7cuLsZliAFwatGu5kqxE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "501266968526-3ma2f53u3bk5bgd1f044ceacj5023iru.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
