@@ -1,0 +1,14 @@
+.DS_Store
+.firebase/
+node_modules/
+coverage/
+*.log
+firepit-log.txt
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.pem
+*service-account*.json
+*firebase-adminsdk*.json
