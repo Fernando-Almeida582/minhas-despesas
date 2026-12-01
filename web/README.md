@@ -7,7 +7,7 @@ Aplicação web em React com Vite, Firebase Authentication e Cloud Firestore. Pe
 Use Node.js 20.19+ na linha 20 ou 22.12+ na linha 22 ou superior.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -28,7 +28,7 @@ Abra o endereço informado pelo Vite. O app usa o projeto Firebase `gastos-e7a73
 
 ## Dados compartilhados com Flutter
 
-O site e o [app Flutter para Android e iOS](https://github.com/Fernando-Almeida582/minhas-despesas-app) usam o mesmo Firebase Authentication e a coleção `users/{UID}/expenses/{id}`. Entre com a mesma conta para acessar os mesmos registros. As regras do Firestore restringem o acesso ao UID autenticado do proprietário e validam o formato da despesa.
+O site e o [app Flutter para Android e iOS](../mobile/) usam o mesmo Firebase Authentication e a coleção `users/{UID}/expenses/{id}`. Entre com a mesma conta para acessar os mesmos registros. As [regras compartilhadas do Firestore](../firestore.rules) restringem o acesso ao UID autenticado do proprietário e validam o formato da despesa.
 
 A configuração Web identifica o app no Firebase. Chaves de conta de serviço, segredos OAuth e tokens de sessão ficam fora do código. Para desenvolver com um projeto independente, troque a configuração do SDK em `src/services/firebase.js` e use um projeto Firebase seu.
 
@@ -45,21 +45,15 @@ A interface mostra quando os dados vêm do cache em memória e quando gravaçõe
 
 ## Testes
 
+Na raiz do repositório:
+
 ```sh
-npm test
-firebase emulators:exec --only firestore --project demo-gastos "npm run test:rules"
+npm test --prefix web
+firebase emulators:exec --only firestore --project demo-gastos "npm run test:rules --prefix web"
 ```
 
 O segundo comando requer a Firebase CLI e Java compatível com o emulador. O projeto `demo-gastos` isola os testes do banco real.
 
 ## Publicação
 
-Confirme no console do projeto `gastos-e7a73` que o banco Firestore `(default)` existe e que os provedores Google e E-mail/senha estão habilitados. Com a Firebase CLI autenticada, execute na raiz do projeto:
-
-```sh
-npm install
-npm run build
-firebase deploy --only hosting,firestore:rules --project gastos-e7a73
-```
-
-O Firebase Hosting publica a pasta `dist/` no site `minhas-despesas-site`. Para revisar o build localmente antes da publicação, execute `npm run preview` após o build.
+Siga as [instruções de publicação na raiz](../README.md#publicação). O Firebase Hosting publica a pasta `web/dist/`. Para revisar o build localmente, execute `npm run preview` dentro de `web/` após compilar.

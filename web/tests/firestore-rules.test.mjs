@@ -4,7 +4,7 @@ import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebas
 import { doc, collection, setDoc, getDoc, getDocs, updateDoc, deleteDoc } from 'firebase/firestore';
 let env;
 const valid={name:'Mercado',cents:12550,month:'2026-11',date:'2026-11-01T12:00:00'};
-before(async()=>{env=await initializeTestEnvironment({projectId:'demo-gastos',firestore:{host:'127.0.0.1',port:8080,rules:readFileSync('firestore.rules','utf8')}})});
+before(async()=>{env=await initializeTestEnvironment({projectId:'demo-gastos',firestore:{host:'127.0.0.1',port:8080,rules:readFileSync(new URL('../../firestore.rules', import.meta.url),'utf8')}})});
 beforeEach(async()=>env.clearFirestore());after(async()=>env?.cleanup());
 test('o proprietário pode listar, criar, editar e excluir',async()=>{
  const db=env.authenticatedContext('a').firestore(),ref=doc(db,'users/a/expenses/1');

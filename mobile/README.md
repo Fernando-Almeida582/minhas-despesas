@@ -4,9 +4,9 @@ Aplicativo Flutter para Android e iOS que organiza despesas por mês. Permite ca
 
 ## Integração com a versão Web
 
-O aplicativo e o [Minhas Despesas Web](https://github.com/Fernando-Almeida582/minhas-despesas-web) usam o mesmo Firebase Authentication e o mesmo Cloud Firestore. A mesma conta acessa as mesmas despesas nas duas versões. As alterações são sincronizadas em tempo real quando o dispositivo está conectado.
+O aplicativo e o [Minhas Despesas Web](../web/) usam o mesmo Firebase Authentication e o mesmo Cloud Firestore. A mesma conta acessa as mesmas despesas nas duas versões. As alterações são sincronizadas em tempo real quando o dispositivo está conectado.
 
-Cada despesa fica em `users/{uid}/expenses/{expenseId}`. O documento usa `name` (texto), `cents` (inteiro positivo), `month` (AAAA-MM) e `date` (data serializada como texto). O arquivo `firestore.rules` restringe a leitura e a gravação ao UID autenticado da conta e valida os campos gravados. As regras dos dois repositórios devem acompanhar a mesma versão publicada no Firebase.
+Cada despesa fica em `users/{uid}/expenses/{expenseId}`. O documento usa `name` (texto), `cents` (inteiro positivo), `month` (AAAA-MM) e `date` (data serializada como texto). As [regras compartilhadas do Firestore](../firestore.rules) ficam na raiz e restringem a leitura e a gravação ao UID autenticado da conta.
 
 ## Configuração do Firebase
 
@@ -63,3 +63,7 @@ flutter test
 ```
 
 A análise exclui arquivos gerados em `build/` e `.dart_tool/`. Os testes usam um repositório em memória e um serviço de autenticação falso; não acessam o Firebase real.
+
+## Distribuição
+
+No Android, configure a assinatura de produção e execute `flutter build appbundle --release` para gerar o pacote da Google Play ou `flutter build apk --release` para gerar um APK. No iOS, use `flutter build ipa --release` no macOS com o Xcode e a assinatura Apple configurados.
