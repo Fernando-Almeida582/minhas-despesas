@@ -28,7 +28,7 @@ Abra o endereço informado pelo Vite. O app usa o projeto Firebase `gastos-e7a73
 
 ## Dados compartilhados com Flutter
 
-O site e o app Flutter para Android e iOS usam o mesmo Firebase Authentication e a coleção `users/{UID}/expenses/{id}`. Entre com a mesma conta para acessar os mesmos registros. As regras do Firestore restringem o acesso ao UID autenticado do proprietário e validam o formato da despesa.
+O site e o [app Flutter para Android e iOS](https://github.com/Fernando-Almeida582/minhas-despesas-app) usam o mesmo Firebase Authentication e a coleção `users/{UID}/expenses/{id}`. Entre com a mesma conta para acessar os mesmos registros. As regras do Firestore restringem o acesso ao UID autenticado do proprietário e validam o formato da despesa.
 
 A configuração Web identifica o app no Firebase. Chaves de conta de serviço, segredos OAuth e tokens de sessão ficam fora do código. Para desenvolver com um projeto independente, troque a configuração do SDK em `src/services/firebase.js` e use um projeto Firebase seu.
 
