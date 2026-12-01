@@ -1,6 +1,18 @@
-# Minhas despesas
+# Minhas Despesas · Flutter
 
-Aplicativo Flutter com autenticação Firebase (e-mail/senha e Google) e despesas sincronizadas no Firestore.
+Aplicativo Flutter para Android e iOS que organiza despesas por mês. Permite cadastrar, editar e excluir gastos, acompanhar o total mensal e entrar com Google ou e-mail e senha.
+
+## Integração com a versão Web
+
+O aplicativo e o [Minhas Despesas Web](https://github.com/Fernando-Almeida582/minhas-despesas-firebase) usam o mesmo Firebase Authentication e o mesmo Cloud Firestore. A mesma conta acessa as mesmas despesas nas duas versões. As alterações são sincronizadas em tempo real quando o dispositivo está conectado.
+
+Cada despesa fica em `users/{uid}/expenses/{expenseId}`. O documento usa `name` (texto), `cents` (inteiro positivo), `month` (AAAA-MM) e `date` (data serializada como texto). O arquivo `firestore.rules` restringe a leitura e a gravação ao UID autenticado da conta e valida os campos gravados. As regras dos dois repositórios devem acompanhar a mesma versão publicada no Firebase.
+
+## Configuração do Firebase
+
+Para desenvolvimento independente, crie seu próprio projeto Firebase, habilite Cloud Firestore e os provedores Google e E-mail/senha, registre os aplicativos Android e iOS e rode `flutterfire configure --platforms=android,ios`. Atualize a configuração nativa e o ID OAuth Web usado pelo Google Sign-In. No Android, cadastre as impressões SHA da chave com que você vai assinar o aplicativo. No iOS, configure o URL scheme do cliente OAuth e execute em macOS com Xcode.
+
+Os arquivos de configuração dos SDKs cliente e os IDs de cliente OAuth identificam os aplicativos. Credenciais de conta de serviço, segredos OAuth, tokens de sessão e chaves privadas de assinatura ficam fora do repositório. Use a configuração de assinatura de produção antes de distribuir o app Android.
 
 ## Organização
 

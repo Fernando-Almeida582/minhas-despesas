@@ -39,6 +39,11 @@ firepit-log.txt
 .env.*
 !.env.example
 *.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
 *service-account*.json
 *firebase-adminsdk*.json
 
