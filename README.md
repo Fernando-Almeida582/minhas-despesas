@@ -4,7 +4,7 @@ Aplicativo Flutter para Android e iOS que organiza despesas por mês. Permite ca
 
 ## Integração com a versão Web
 
-O aplicativo e o [Minhas Despesas Web](https://github.com/Fernando-Almeida582/minhas-despesas-firebase) usam o mesmo Firebase Authentication e o mesmo Cloud Firestore. A mesma conta acessa as mesmas despesas nas duas versões. As alterações são sincronizadas em tempo real quando o dispositivo está conectado.
+O aplicativo e o [Minhas Despesas Web](https://github.com/Fernando-Almeida582/minhas-despesas-web) usam o mesmo Firebase Authentication e o mesmo Cloud Firestore. A mesma conta acessa as mesmas despesas nas duas versões. As alterações são sincronizadas em tempo real quando o dispositivo está conectado.
 
 Cada despesa fica em `users/{uid}/expenses/{expenseId}`. O documento usa `name` (texto), `cents` (inteiro positivo), `month` (AAAA-MM) e `date` (data serializada como texto). O arquivo `firestore.rules` restringe a leitura e a gravação ao UID autenticado da conta e valida os campos gravados. As regras dos dois repositórios devem acompanhar a mesma versão publicada no Firebase.
 
