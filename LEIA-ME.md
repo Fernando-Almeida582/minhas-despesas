@@ -1,91 +1,65 @@
-# Minhas despesas — Firebase Auth + Cloud Firestore
+# Minhas despesas
 
-Aplicação web estática para o projeto gastos-e7a73. Login por Google e e-mail/senha, edição de valores e controle mensal de despesas passadas, presentes e futuras.
+Aplicação web em React com Vite, Firebase Authentication e Cloud Firestore. Permite entrar com Google ou e-mail e senha, recuperar a senha e acompanhar despesas por mês.
 
-## Ativação no seu projeto
+## Desenvolvimento local
 
-1. Mantenha o projeto no plano Spark, sem vincular conta de faturamento. O app usa Hosting, Authentication e Firestore padrão, sem Functions, uploads ou recursos que exijam Blaze.
-2. No console do Firebase, crie Cloud Firestore Standard, banco `(default)`. Este código usa esse banco; se você criou outro nome/edição, confira antes de publicar.
-3. Os provedores Google e E-mail/senha já foram habilitados pelo proprietário. Confira o domínio do Hosting em Authentication > Configurações > Domínios autorizados.
-4. Publique Hosting E regras. Criar o banco não instala estas regras automaticamente.
+Use Node.js 20.19+ na linha 20 ou 22.12+ na linha 22 ou superior.
 
-Na pasta que contém firebase.json:
-
-```bash
-firebase deploy --only hosting,firestore:rules --project gastos-e7a73
+```sh
+npm install
+npm run dev
 ```
 
-No computador, se não houver CLI, instale com `npm install -g firebase-tools` e execute `firebase login`. No Cloud Shell, use a CLI existente. Se precisar de autenticação remota, use `firebase login --no-localhost`; não compartilhe códigos/tokens.
+Abra o endereço informado pelo Vite. O app usa o projeto Firebase `gastos-e7a73`. Para testar a entrada com Google, confira se o domínio usado está autorizado em Authentication no console do Firebase.
 
-O deploy atualiza o Hosting padrão do projeto. Não execute nesse destino se ele hospedar outro app que você queira preservar.
+## Estrutura
 
-## Atualizar pelo celular
+| Pasta | Responsabilidade |
+| --- | --- |
+| `src/features/auth/` | Formulário de autenticação, cadastro, recuperação de senha e mensagens |
+| `src/features/expenses/` | Tela mensal, formulários, lista, resumo, máscara monetária e hook de sincronização |
+| `src/services/` | Inicialização do Firebase e acesso à coleção de despesas |
+| `src/styles/` | Estilos da aplicação |
+| `public/` | Arquivos estáticos copiados para o build |
+| `tests/` | Testes da lógica de despesas e das regras do Firestore |
 
-Envie este ZIP ao Cloud Shell, com o nome minhas-despesas-firebase.zip, e execute:
-
-```bash
-unzip -o ~/minhas-despesas-firebase.zip -d ~/despesas-atualizado
-cd ~/despesas-atualizado/minhas-despesas-firebase
-firebase deploy --only hosting,firestore:rules --project gastos-e7a73
-```
-
-Se o arquivo foi renomeado ao baixar, ajuste o nome no unzip. O ZIP contém firebase.json, firestore.rules e public/.
+`src/main.jsx` monta o React. `src/App.jsx` acompanha a sessão e exibe a área correspondente.
 
 ## Dados compartilhados com Flutter
 
-Caminho: `users/{UID}/expenses/{id}`.
+O site e o [app Flutter para Android e iOS](https://github.com/Fernando-Almeida582/minhas-despesas-flutter) usam o mesmo Firebase Authentication e a coleção `users/{UID}/expenses/{id}`. Entre com a mesma conta para acessar os mesmos registros. As regras do Firestore restringem o acesso ao UID autenticado do proprietário e validam o formato da despesa.
 
-Cada documento contém SOMENTE:
+A configuração Web identifica o app no Firebase. Chaves de conta de serviço, segredos OAuth e tokens de sessão ficam fora do código. Para desenvolver com um projeto independente, troque a configuração do SDK em `src/services/firebase.js` e use um projeto Firebase seu.
 
-- name: nome, até 100 caracteres.
-- cents: inteiro positivo em centavos, até 99999999999.
-- month: mês de referência YYYY-MM, de 1900-01 a 2100-12.
-- date: data original de criação em string ISO 8601, até 40 caracteres.
+| Campo | Formato |
+| --- | --- |
+| `name` | Nome com até 100 caracteres |
+| `cents` | Valor inteiro positivo em centavos, até 99.999.999.999 |
+| `month` | Mês de referência no formato `YYYY-MM`, de `1900-01` a `2100-12` |
+| `date` | Data original de criação em string ISO 8601 |
 
-As duas versões usam o mesmo Firebase Auth, mesmo UID, mesmo caminho e formato. Use a mesma conta para ver as mesmas despesas. E-mail parecido não substitui a identidade UID. Atualizar o valor altera só `cents`, sem regravar todos os registros ou apagar dados criados em outro aparelho. Edições simultâneas do mesmo campo seguem a última gravação aceita pelo Firestore.
+A lista e o total consideram o mês selecionado. Novos lançamentos usam esse mês, mesmo quando ele é passado ou futuro. A edição atualiza o nome e o valor do documento. As regras limitam o acesso ao proprietário da conta e validam os campos.
 
-As regras permitem ler/gravar/excluir apenas a coleção da própria conta e validam o formato de cada lançamento. Não use regras abertas `allow read, write: if true`.
+A interface mostra quando os dados vêm do cache em memória e quando gravações aguardam confirmação. Os campos continuam editáveis durante uma gravação. Reconectar preserva o rascunho. Se você começar outro rascunho enquanto uma gravação está pendente, ele é preservado quando ela termina.
 
-## Controle mensal
+## Testes
 
-Selecione mês/ano ou use as setas e “Mês atual”. O total e a lista consideram apenas o mês selecionado. Novas despesas entram nesse mês, independentemente da data em que você as registrou. Datas embaixo dos itens indicam quando foram criados. Meses futuros são planejamento manual, sem pagamentos ou recorrência automática.
-
-## Campos e conexão
-
-Não há importação de gastos locais nesta versão. As despesas são lidas e gravadas diretamente no Firestore da conta autenticada.
-
-Os campos de nome e valor ficam editáveis durante conexão, falha de leitura e gravação pendente. Apenas o botão de envio é bloqueado durante uma gravação, para evitar duplicação. Em erro, o texto digitado é preservado. “Tentar conectar novamente” reinicia a assinatura sem apagar o rascunho. Se você começar outro rascunho durante a gravação anterior, ele não é limpo quando a primeira termina.
-
-Se aparecer acesso negado, publique as regras fornecidas e confirme o banco (default) no projeto gastos-e7a73. Esta correção da interface não contorna permissões do banco.
-
-## Conexão e cache
-
-O Firestore é a fonte de dados. A interface informa conexão, dados em cache e gravações pendentes. A web usa cache padrão em memória, sem ativar persistência de despesas no navegador. Dados antigos locais não são lidos, alterados ou apagados por esta versão. Sem internet, uma gravação pode permanecer pendente até reconectar; não é apresentada como confirmação do servidor antes disso.
-
-O listener carrega a coleção da conta e filtra os meses na interface. Isso consome leituras do plano Spark; não é ilimitado. Ao atingir cotas, podem ocorrer restrições de serviço, sem upgrade automático realizado por este código.
-
-## Validação e limites desta entrega
-
-Verificados em Node com adaptador simulado: campos habilitados durante conexão e falha de leitura, envio após falha, retry sem apagar rascunho, preservação de novo rascunho durante gravação pendente, prevenção de envios duplicados, totais mensais, edição e isolamento na troca de conta. Sintaxe JavaScript verificada.
-
-Não foi realizado deploy nem teste com contas/dados reais do seu projeto. Os testes de regras abaixo foram incluídos, mas não executados neste ambiente.
-
-## Testar regras localmente (opcional, computador)
-
-Com Java compatível, Node, npm e Firebase CLI:
-
-```bash
-npm install
-firebase emulators:exec --only firestore --project demo-gastos "npm test"
+```sh
+npm test
+firebase emulators:exec --only firestore --project demo-gastos "npm run test:rules"
 ```
 
-Os testes em tests/firestore-rules.test.mjs verificam acesso do proprietário, negação para anônimo/outra conta, valores inválidos e campos extras. O projeto demo-gastos é somente local, sem acessar o banco real. A versão Firebase do teste é independente do SDK web pinado em public/.
+O segundo comando requer a Firebase CLI e Java compatível com o emulador. O projeto `demo-gastos` isola os testes do banco real.
 
-Referências oficiais:
-https://firebase.google.com/docs/firestore/security/rules-conditions
-https://firebase.google.com/docs/firestore/query-data/listen
-https://firebase.google.com/docs/firestore/manage-data/transactions
+## Publicação
 
-## Diagnóstico de conexão e cache
+Confirme no console do projeto `gastos-e7a73` que o banco Firestore `(default)` existe e que os provedores Google e E-mail/senha estão habilitados. Com a Firebase CLI autenticada, execute na raiz do projeto:
 
-Os scripts auth.js e firestore.js são versionados e o Hosting envia Cache-Control sem reutilização de arquivos desatualizados. A mensagem de erro apresenta código e detalhe do SDK, sem concluir antecipadamente que seja permissão. O aviso app/cloud-not-ready indica módulo não inicializado/desatualizado. A coleção é criada pela primeira gravação; não é necessário criá-la manualmente.
+```sh
+npm install
+npm run build
+firebase deploy --only hosting,firestore:rules --project gastos-e7a73
+```
+
+O Firebase Hosting publica a pasta `dist/` no site `minhas-despesas-site`. Para revisar o build localmente antes da publicação, execute `npm run preview` após o build.
