@@ -29,3 +29,30 @@ test('bloqueia datas ausentes ou inconsistentes e avisa sobre gastos existentes'
   assert.deepEqual(review.map(row => [Boolean(row.error), row.duplicate]),
     [[true, false], [true, false], [false, true], [false, false]]);
 });
+
+test('lê meses do orçamento anual, exclui agregados e sinaliza descontos e recebíveis', () => {
+  const rows = [
+    ['Item', 'Termina', 'jan', 'fev'],
+    ['ENTRADAS'],
+    ['Salário bruto', null, 3000, 3100],
+    ['Desconto VT', null, -120, -130],
+    ['Salário líquido', null, 2880, 2970],
+    ['CONTAS FIXAS'],
+    ['Internet', null, 100, 100],
+    ['Total fixas', null, 100, 100],
+    ['RESUMO'],
+    ['Sobra do mês', null, 2780, 2870],
+    ['A RECEBER (cartão emprestado)'],
+    ['Compra emprestada', null, 50, 60],
+    ['Total a receber', null, 50, 60],
+  ];
+  const result = cellsForSheet('Plan1', rows, '2026-12', 'estimativa orçamento 2027.xlsx');
+  assert.deepEqual(result.map(row => [row.address, row.month, row.kind, row.cents]), [
+    ['C3', '2027-01', 'income', 300000], ['D3', '2027-02', 'income', 310000],
+    ['C4', '2027-01', 'review', 12000], ['D4', '2027-02', 'review', 13000],
+    ['C7', '2027-01', 'expense', 10000], ['D7', '2027-02', 'expense', 10000],
+    ['C12', '2027-01', 'review', 5000], ['D12', '2027-02', 'review', 6000],
+  ]);
+  assert.equal(result.find(row => row.address === 'D7').date, '2027-02-01');
+  assert.match(reviewImport(result, []).find(row => row.kind === 'review').error, /classifi/i);
+});
