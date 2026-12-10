@@ -5,7 +5,31 @@ import { AuthPanel } from './features/auth/AuthPanel.jsx';
 import { ExpensesPage } from './features/expenses/ExpensesPage.jsx';
 import { monthKey } from './features/expenses/expenseUtils.js';
 
+import { initialTheme } from './theme.js';
+
+const themeKey = 'minhas-despesas:theme';
+
+function readTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(themeKey); }
+  catch { /* The system preference also works with storage disabled. */ }
+  return initialTheme(saved, window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+
 export function App() {
+  const [theme, setTheme] = useState(readTheme);
+  const dark = theme === 'dark';
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  function toggleTheme() {
+    const next = dark ? 'light' : 'dark';
+    setTheme(next);
+    try { localStorage.setItem(themeKey, next); }
+    catch { /* The current page still applies the preference. */ }
+  }
   const [user, setUser] = useState(undefined);
   const [authError, setAuthError] = useState('');
   const [month, setMonth] = useState(monthKey);
@@ -32,6 +56,8 @@ export function App() {
     <header>
       <img className="logo" src="/app-icon.png" alt="" width="39" height="39" />
       <strong>Minhas despesas</strong>
+      <button className="textbutton theme-switch" type="button" aria-pressed={dark}
+        onClick={toggleTheme}>Modo escuro</button>
       {user && <div id="account">
         <span id="user-name">{user.displayName || user.email}</span>
         <button className="textbutton" onClick={logout}>Sair</button>

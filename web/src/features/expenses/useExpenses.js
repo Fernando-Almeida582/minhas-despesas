@@ -4,7 +4,7 @@ import { cloudError } from './expenseUtils.js';
 
 const connecting = 'Conectando ao Firestore…';
 
-export function useExpenses(uid) {
+export function useExpenses(uid, store = expenseStore, synced = 'Despesas sincronizadas com sua conta.') {
   const [items, setItems] = useState([]);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState(connecting);
@@ -31,7 +31,7 @@ export function useExpenses(uid) {
 
     let unsubscribe;
     try {
-      unsubscribe = expenseStore.subscribe(uid, (expenses, metadata) => {
+      unsubscribe = store.subscribe(uid, (expenses, metadata) => {
         if (!subscribed) return;
         expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
         setItems(expenses);
@@ -40,7 +40,7 @@ export function useExpenses(uid) {
           ? 'Alterações aguardando confirmação do servidor…'
           : metadata.fromCache
             ? 'Dados em cache; aguardando conexão com o servidor.'
-            : 'Despesas sincronizadas com sua conta.');
+            : synced);
       }, fail);
     } catch (cause) {
       fail(cause);
@@ -50,7 +50,7 @@ export function useExpenses(uid) {
       subscribed = false;
       unsubscribe?.();
     };
-  }, [uid, attempt]);
+  }, [uid, attempt, store, synced]);
 
   function retry() {
     setError('');

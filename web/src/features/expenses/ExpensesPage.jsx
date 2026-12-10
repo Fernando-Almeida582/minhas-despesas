@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { budgetStore } from '../../services/budgetStore.js';
+import { budgetForMonth } from './budget.js';
+import { BalanceSummary, BudgetEntries, BudgetForm } from './BudgetPanels.jsx';
 import { expenseStore } from '../../services/expenseStore.js';
 import { CurrencyInput } from './CurrencyInput.jsx';
 import { EditExpenseDialog } from './EditExpenseDialog.jsx';
 import { ExpenseList, ExpenseSummary } from './ExpenseList.jsx';
 import { MonthSelector } from './MonthSelector.jsx';
-import { amountCents, expenseMonth, maxCents } from './expenseUtils.js';
+import { amountCents, maxCents } from './expenseUtils.js';
 import { useExpenses } from './useExpenses.js';
 
 const totalLimit = 'O total ultrapassa o limite permitido.';
@@ -16,7 +19,11 @@ export function ExpensesPage({ uid, month, setMonth }) {
   const [notice, setNotice] = useState('');
   const timer = useRef(null);
   const draftRevision = useRef(0);
-  const visible = items.filter(expense => expenseMonth(expense) === month);
+  const finances = useExpenses(uid, budgetStore, 'Proventos e contas programadas sincronizados.');
+  const [view, setView] = useState('expenses');
+  const budget = budgetForMonth(items, finances.items, month);
+  const visible = budget.ordinary;
+  const views = [['expenses', 'Despesas'], ['income', 'Proventos'], ['balance', 'Saldo do mês']];
   const total = items.reduce((sum, expense) => sum + expense.cents, 0);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -78,7 +85,22 @@ export function ExpensesPage({ uid, month, setMonth }) {
     <MonthSelector month={month} setMonth={setMonth} />
     <p className="hint" role="status">{status}</p>
     {!ready && <button className="secondary" disabled={saving} onClick={retry}>Tentar conectar novamente</button>}
-    <div className="grid">
+    <nav aria-label="Visões do mês" className="budget-tabs">
+      {views.map(([key, label]) => <button key={key} type="button"
+        className={view === key ? 'primary' : 'secondary'} aria-pressed={view === key}
+        onClick={() => setView(key)}>{label}</button>)}
+    </nav>
+    {!finances.ready && <div>
+      <p className="hint" role="status">{finances.status}</p>
+      <button className="secondary" disabled={finances.saving} onClick={finances.retry}>Reconectar proventos e contas</button>
+    </div>}
+    {finances.error && <div className="error" role="alert">{finances.error}</div>}
+    {view === 'income' && finances.ready && <div className="grid">
+      <BudgetForm key="income" income month={month} saving={finances.saving} mutate={finances.mutate} />
+      <BudgetEntries income entries={budget.incomes} saving={finances.saving} mutate={finances.mutate} />
+    </div>}
+    {view === 'balance' && ready && finances.ready && <BalanceSummary budget={budget} />}
+    {view === 'expenses' && <div className="grid">
       <section>
         <div className="card formcard">
           <h2>Adicionar uma despesa</h2>
@@ -100,9 +122,13 @@ export function ExpensesPage({ uid, month, setMonth }) {
           <p className="hint">Você escolhe o nome. Nós fazemos a soma.</p>
         </div>
         <ExpenseList items={visible} saving={saving} onEdit={setEditing} onRemove={remove} />
+        {finances.ready && <>
+          <BudgetForm key="scheduled" month={month} saving={finances.saving} mutate={finances.mutate} />
+          <BudgetEntries entries={budget.scheduled} saving={finances.saving} mutate={finances.mutate} />
+        </>}
       </section>
-      <ExpenseSummary month={month} items={visible} />
-    </div>
+      <ExpenseSummary month={month} items={[...visible, ...budget.scheduled]} />
+    </div>}
     <footer>◉ &nbsp;Suas despesas ficam no Firestore, vinculadas à sua conta e sincronizadas entre site e aplicativo.</footer>
     {editing && <EditExpenseDialog expense={editing} saving={saving} onSave={save} onClose={() => setEditing(null)} />}
     {notice && <div className="toast" role="status">{notice}</div>}

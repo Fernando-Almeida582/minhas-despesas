@@ -83,3 +83,68 @@ header #user-name{margin-left:0}
 .toast{display:block}
 #edit-dialog{border:1px solid #dbe1d6;border-radius:18px;padding:26px;width:min(420px,90vw);color:#243b32}
 #edit-name{margin-bottom:16px}
+
+.budget-tabs, .budget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.budget-tabs { margin: 1rem 0; }
+.budget-row { flex-wrap: wrap; }
+.budget-row .secondary { padding: .4rem .6rem; }
+#budget-kind {
+  background: var(--card, #fff);
+  color: inherit;
+  border: 1px solid #81848a;
+  border-radius: .5rem;
+  padding: .55rem;
+  margin-bottom: .75rem;
+}
+
+.theme-switch { margin-left: auto; white-space: nowrap; }
+.theme-switch[aria-pressed="true"] { background: #304c40; border-radius: 8px; }
+.theme-switch + #account { margin-left: 0; }
+.budget-tabs button, .budget-actions button, .budget-row > .secondary {
+  width: auto;
+  margin-top: 0;
+}
+@media (max-width: 520px) {
+  header { flex-wrap: wrap; gap: 8px; }
+  header #user-name { display: none; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --card: #202e28;
+  --surface: #18241f;
+  --line: #43564b;
+  --text: #eef5ee;
+  --muted: #b6c7b8;
+  --accent: #9bdfb7;
+  --error: #ffae9e;
+}
+[data-theme="dark"] body { background: #15211c; color: var(--text); }
+[data-theme="dark"] :is(header, .card:not(.summary), .secondary, .period-nav, #edit-dialog) {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--text);
+}
+[data-theme="dark"] :is(input, #budget-kind) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+[data-theme="dark"] :is(p, .eyebrow, .hint, .period-tag, .desc small, footer, #user-name) { color: var(--muted); }
+[data-theme="dark"] :is(.textbutton, .period-nav, .delete) { color: var(--accent); }
+[data-theme="dark"] :is(.badge, .initial, .emptyicon) {
+  background: #2c4035;
+  border-color: var(--line);
+  color: var(--accent);
+}
+[data-theme="dark"] .row { border-color: var(--line); }
+[data-theme="dark"] :is(.error, #auth-message, .delete:hover) { color: var(--error); }
+[data-theme="dark"] .delete:hover { background: #412925; }
+[data-theme="dark"] :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

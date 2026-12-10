@@ -1,6 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /users/{uid}/budget/{entryId} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      function validMonth(value) {
+        return value is string && value.matches('^(19[0-9]{2}|20[0-9]{2}|2100)-(0[1-9]|1[0-2])$');
+      }
+      function validEntry() {
+        let data = request.resource.data;
+        let base = ['kind', 'month', 'name', 'cents'];
+        return data.keys().hasAll(base)
+          && validMonth(data.month)
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+          && data.cents is int && data.cents > 0 && data.cents <= 99999999999
+          && (
+            (data.kind == 'income' && data.keys().hasOnly(base))
+            || (data.kind == 'recurring' && data.keys().hasOnly(base.concat(['endMonth']))
+              && (!('endMonth' in data) || validMonth(data.endMonth)))
+            || (data.kind == 'installment' && data.keys().hasOnly(base.concat(['total', 'paid']))
+              && data.total is int && data.total >= 2 && data.total <= 600
+              && data.paid is int && data.paid >= 0 && data.paid <= data.total)
+          );
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner() && validEntry();
+    }
+
     match /users/{uid}/expenses/{expenseId} {
       function owner() { return request.auth != null && request.auth.uid == uid; }
       function validExpense() {

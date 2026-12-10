@@ -23,3 +23,26 @@ test('bloqueia valores e meses inválidos e campos extras',async()=>{
  for(const payload of [{...valid,cents:0},{...valid,cents:-1},{...valid,cents:1.5},{...valid,month:'2026-13'},{...valid,name:''},{...valid,owner:'b'}])await assertFails(setDoc(ref,payload));
  await assertFails(setDoc(doc(db,'users/a'),{name:'fora do esquema'}));
 });
+
+test('valida os três tipos de lançamento do orçamento e restringe o acesso ao proprietário', async () => {
+  const db = env.authenticatedContext('a').firestore();
+  const other = env.authenticatedContext('b').firestore();
+  const anonymous = env.unauthenticatedContext().firestore();
+  const income = doc(db, 'users/a/budget/income');
+  const recurring = doc(db, 'users/a/budget/recurring');
+  const installment = doc(db, 'users/a/budget/installment');
+  const base = { name: 'Lançamento', cents: 10000, month: '2027-01' };
+  await assertSucceeds(setDoc(income, { ...base, kind: 'income' }));
+  await assertSucceeds(setDoc(recurring, { ...base, kind: 'recurring' }));
+  await assertSucceeds(setDoc(installment, { ...base, kind: 'installment', total: 4, paid: 1 }));
+  await assertSucceeds(updateDoc(recurring, { endMonth: '2027-03' }));
+  await assertSucceeds(updateDoc(installment, { paid: 4 }));
+  await assertFails(updateDoc(installment, { paid: 5 }));
+  await assertFails(updateDoc(recurring, { endMonth: '2027-13' }));
+  await assertFails(updateDoc(income, { paid: 1 }));
+  await assertFails(setDoc(income, { ...base, kind: 'unknown' }));
+  await assertFails(getDoc(doc(other, income.path)));
+  await assertFails(getDoc(doc(anonymous, income.path)));
+  await assertFails(updateDoc(doc(other, income.path), { cents: 1 }));
+  await assertSucceeds(deleteDoc(income));
+});
