@@ -137,3 +137,7 @@ export function reviewImport(entries, expenses, incomes = []) {
     return { ...row, error, duplicate };
   });
 }
+
+export function entriesForMonths(entries, months) {
+  return entries.filter(row => months.has(row.month));
+}

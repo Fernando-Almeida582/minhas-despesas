@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cellsForSheet, reviewImport } from '../src/features/import/excelImport.js';
+import { cellsForSheet, entriesForMonths, reviewImport } from '../src/features/import/excelImport.js';
 
 test('detecta a tabela mensal e mantém células laterais para seleção manual', () => {
   const rows = [
@@ -55,4 +55,15 @@ test('lê meses do orçamento anual, exclui agregados e sinaliza descontos e rec
   ]);
   assert.equal(result.find(row => row.address === 'D7').date, '2027-02-01');
   assert.match(reviewImport(result, []).find(row => row.kind === 'review').error, /classifi/i);
+});
+
+test('só envia à prévia lançamentos dos meses escolhidos, inclusive os que precisam de revisão', () => {
+  const rows = [
+    { month: '2027-01', kind: 'expense' },
+    { month: '2027-02', kind: 'income' },
+    { month: '2027-02', kind: 'review' },
+    { month: '2027-03', kind: 'expense' },
+  ];
+  assert.deepEqual(entriesForMonths(rows, new Set(['2027-02'])), [rows[1], rows[2]]);
+  assert.deepEqual(entriesForMonths(rows, new Set()), []);
 });

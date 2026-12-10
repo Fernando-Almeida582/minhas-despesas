@@ -1,22 +1,30 @@
 import { useRef, useState } from 'react';
 import { saveExcelImport } from '../../services/excelImportStore.js';
 import { brl, cloudError } from '../expenses/expenseUtils.js';
-import { cellsForSheet, importLimit, reviewImport } from './excelImport.js';
+import { cellsForSheet, entriesForMonths, importLimit, reviewImport } from './excelImport.js';
 
 function keyFor(row) {
   return JSON.stringify([row.sheet, row.address]);
+}
+
+function displayMonth(month) {
+  return month.split('-').reverse().join('/');
 }
 
 export function ExcelImport({ uid, month, expenses, incomes, ready }) {
   const [sheets, setSheets] = useState([]);
   const [sheet, setSheet] = useState('');
   const [cells, setCells] = useState([]);
+  const [months, setMonths] = useState([]);
+  const [selectedMonths, setSelectedMonths] = useState(new Set());
   const [showPreview, setShowPreview] = useState(false);
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const fileInput = useRef(null);
-  const rows = reviewImport(cells, expenses, incomes);
+  const selectedCells = entriesForMonths(cells, selectedMonths);
+  const rows = reviewImport(selectedCells, expenses, incomes);
+  const visibleCells = selectedCells.filter(row => row.sheet === sheet);
   const annual = cells.some(row => row.annual);
   const toSave = rows.filter(row => !row.error && !row.duplicate);
   const pending = new Set(rows.filter(row => row.error && !row.duplicate).map(keyFor));
@@ -49,12 +57,25 @@ export function ExcelImport({ uid, month, expenses, incomes, ready }) {
       }
       setSheets(grouped.map(tab => tab.name));
       setSheet(grouped[0].name);
-      setCells(grouped.flatMap(tab => tab.cells));
+      const loaded = grouped.flatMap(tab => tab.cells);
+      const available = [...new Set(loaded.map(row => row.month))].sort();
+      setMonths(available);
+      setSelectedMonths(new Set(available));
+      setCells(loaded);
     } catch {
       setError('Não foi possível ler a planilha. Confira se ela abre no Excel e salve uma cópia em .xlsx.');
     } finally {
       setWorking(false);
     }
+  }
+
+  function toggleMonth(value) {
+    setSelectedMonths(current => {
+      const next = new Set(current);
+      if (next.has(value)) next.delete(value);
+      else next.add(value);
+      return next;
+    });
   }
 
   function update(row, changes) {
@@ -93,6 +114,21 @@ export function ExcelImport({ uid, month, expenses, incomes, ready }) {
       {annual
         ? <p>Os itens foram distribuídos pelos meses. Confira o ano na prévia e revise descontos e valores a receber.</p>
         : <p>Os gastos da tabela mensal já vêm selecionados. Marque como provento as células de salário e outras entradas que quiser importar.</p>}
+      <fieldset className="import-months">
+        <legend>Meses para importar</legend>
+        <div className="import-month-actions">
+          <button type="button" className="textbutton" disabled={selectedMonths.size === months.length}
+            onClick={() => setSelectedMonths(new Set(months))}>Selecionar todos</button>
+          <button type="button" className="textbutton" disabled={!selectedMonths.size}
+            onClick={() => setSelectedMonths(new Set())}>Limpar seleção</button>
+        </div>
+        <div className="import-month-options">
+          {months.map(value => <label key={value}>
+            <input type="checkbox" checked={selectedMonths.has(value)} onChange={() => toggleMonth(value)} />
+            {displayMonth(value)}
+          </label>)}
+        </div>
+      </fieldset>
       <label htmlFor="excel-sheet">Aba da planilha</label>
       <select id="excel-sheet" value={sheet} onChange={event => setSheet(event.target.value)}>
         {sheets.map(name => <option key={name}>{name}</option>)}
@@ -100,8 +136,11 @@ export function ExcelImport({ uid, month, expenses, incomes, ready }) {
       <div className="import-table" role="region" aria-label="Células da planilha" tabIndex={0}>
         <table>
           <thead><tr><th>Célula</th>{annual && <th>Mês</th>}<th>Descrição na planilha</th><th>Valor</th><th>Importar como</th></tr></thead>
-          <tbody>{cells.filter(row => row.sheet === sheet).map(row => <tr key={keyFor(row)}>
-            <th scope="row">{row.address}</th>{annual && <td>{row.month.split('-').reverse().join('/')}</td>}<td>{row.name || '—'}</td><td>{brl(row.cents)}</td>
+          <tbody>{!visibleCells.length && <tr>
+            <td colSpan={annual ? 5 : 4}>Esta aba não tem células nos meses selecionados.</td>
+          </tr>}
+          {visibleCells.map(row => <tr key={keyFor(row)}>
+            <th scope="row">{row.address}</th>{annual && <td>{displayMonth(row.month)}</td>}<td>{row.name || '—'}</td><td>{brl(row.cents)}</td>
             <td><select aria-label={'Tipo da célula ' + row.address} value={row.kind}
               onChange={event => update(row, { kind: event.target.value })}>
               {row.review && <option value="review">Revisar · {row.review}</option>}<option value="">Ignorar</option><option value="expense">Gasto</option><option value="income">Provento</option>
@@ -137,8 +176,11 @@ export function ExcelImport({ uid, month, expenses, incomes, ready }) {
               <td><input aria-label={'Descrição de ' + source} value={row.name} maxLength={100} disabled={working}
                 onChange={event => update(row, { name: event.target.value })} /></td>
               <td>{brl(row.cents)}</td>
-              <td><input aria-label={'Mês de ' + source} type="month" value={row.month} disabled={working}
-                onChange={event => update(row, { month: event.target.value })} /></td>
+              <td><select aria-label={'Mês de ' + source} value={row.month} disabled={working}
+                onChange={event => update(row, { month: event.target.value })}>
+                {months.filter(value => selectedMonths.has(value)).map(value =>
+                  <option key={value} value={value}>{displayMonth(value)}</option>)}
+              </select></td>
               <td>{row.kind === 'expense' ? <input aria-label={'Vencimento de ' + source} type="date"
                 value={row.date} disabled={working} onChange={event => update(row, { date: event.target.value })} /> : '—'}</td>
                             <td><small>{row.duplicate ? 'Já existe' : row.error}</small>
