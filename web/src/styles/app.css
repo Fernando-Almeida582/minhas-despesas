@@ -148,3 +148,10 @@ header #user-name{margin-left:0}
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.expense-stack {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.expense-stack > .formcard { margin-bottom: 0; }

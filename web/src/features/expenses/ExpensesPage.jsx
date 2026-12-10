@@ -101,7 +101,7 @@ export function ExpensesPage({ uid, month, setMonth }) {
     </div>}
     {view === 'balance' && ready && finances.ready && <BalanceSummary budget={budget} />}
     {view === 'expenses' && <div className="grid">
-      <section>
+      <section className="expense-stack">
         <div className="card formcard">
           <h2>Adicionar uma despesa</h2>
           <form onSubmit={add} onInput={() => { draftRevision.current++; }}>
