@@ -72,7 +72,7 @@ export function BudgetEntries({ income, entries, saving, mutate }) {
       <div className="desc">
         <strong>{entry.name}</strong>
         {entry.kind === 'installment' && <small>Parcela {entry.number} de {entry.total} · {entry.paid} de {entry.total} pagas</small>}
-        {entry.kind === 'recurring' && <small>{entry.endMonth ? 'Último mês: ' + entry.endMonth : 'Recorrência mensal ativa'}</small>}
+        {entry.kind === 'recurring' && <small>{entry.endMonth ? 'Último mês: ' + entry.endMonth.split('-').reverse().join('/') : 'Recorrência mensal ativa'}</small>}
       </div>
       <span className="money">{brl(entry.cents)}</span>
       {entry.kind === 'installment' && <div className="budget-actions">

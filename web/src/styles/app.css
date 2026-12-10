@@ -155,3 +155,17 @@ header #user-name{margin-left:0}
   min-width: 0;
 }
 .expense-stack > .formcard { margin-bottom: 0; }
+
+.import-table { overflow: auto; max-height: 32rem; margin-top: 1rem; }
+.import-table table { border-collapse: collapse; width: 100%; text-align: left; }
+.import-table :is(th, td) { padding: .65rem; border-bottom: 1px solid var(--line, #dbe1d6); }
+.import-table input { min-width: 9rem; padding: .55rem; }
+.import-table small { display: block; min-width: 5rem; }
+.import-card select {
+  font: inherit;
+  padding: .5rem;
+  border: 1px solid var(--line, #dbe1d6);
+  border-radius: .5rem;
+  background: var(--card, #fff);
+  color: inherit;
+}

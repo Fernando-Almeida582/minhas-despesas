@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { budgetStore } from '../../services/budgetStore.js';
+import { ExcelImport } from '../import/ExcelImport.jsx';
 import { budgetForMonth } from './budget.js';
 import { BalanceSummary, BudgetEntries, BudgetForm } from './BudgetPanels.jsx';
 import { expenseStore } from '../../services/expenseStore.js';
@@ -23,7 +24,7 @@ export function ExpensesPage({ uid, month, setMonth }) {
   const [view, setView] = useState('expenses');
   const budget = budgetForMonth(items, finances.items, month);
   const visible = budget.ordinary;
-  const views = [['expenses', 'Despesas'], ['income', 'Proventos'], ['balance', 'Saldo do mês']];
+  const views = [['expenses', 'Despesas'], ['income', 'Proventos'], ['balance', 'Saldo do mês'], ['import', 'Importar Excel']];
   const total = items.reduce((sum, expense) => sum + expense.cents, 0);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -95,6 +96,9 @@ export function ExpensesPage({ uid, month, setMonth }) {
       <button className="secondary" disabled={finances.saving} onClick={finances.retry}>Reconectar proventos e contas</button>
     </div>}
     {finances.error && <div className="error" role="alert">{finances.error}</div>}
+    <div hidden={view !== 'import'}>
+      <ExcelImport uid={uid} month={month} expenses={items} incomes={finances.items} ready={ready && finances.ready} />
+    </div>
     {view === 'income' && finances.ready && <div className="grid">
       <BudgetForm key="income" income month={month} saving={finances.saving} mutate={finances.mutate} />
       <BudgetEntries income entries={budget.incomes} saving={finances.saving} mutate={finances.mutate} />

@@ -25,7 +25,9 @@ export function expenseMonth(expense) {
 
 export function displayDate(value) {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Despesa registrada' : date.toLocaleDateString('pt-BR');
+  if (Number.isNaN(date.getTime())) return 'Despesa registrada';
+  const options = /^\d{4}-\d{2}-\d{2}$/.test(value) ? { timeZone: 'UTC' } : undefined;
+  return date.toLocaleDateString('pt-BR', options);
 }
 
 export function formatCents(cents) {
