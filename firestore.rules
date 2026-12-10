@@ -6,10 +6,22 @@ service cloud.firestore {
       function validMonth(value) {
         return value is string && value.matches('^(19[0-9]{2}|20[0-9]{2}|2100)-(0[1-9]|1[0-2])$');
       }
+      function validExclusion() {
+        let data = request.resource.data;
+        return data.keys().hasAll(['kind', 'entryId', 'month'])
+          && data.keys().hasOnly(['kind', 'entryId', 'month'])
+          && data.kind == 'exclusion'
+          && validMonth(data.month)
+          && data.entryId is string && data.entryId.matches('^[a-zA-Z0-9_-]{1,120}$')
+          && entryId == 'skip_' + data.entryId + '_' + data.month
+          && get(/databases/$(database)/documents/users/$(uid)/budget/$(data.entryId)).data.kind
+            in ['recurring', 'installment'];
+      }
       function validEntry() {
         let data = request.resource.data;
         let base = ['kind', 'month', 'name', 'cents'];
-        return data.keys().hasAll(base)
+        return !entryId.matches('^skip_.*')
+          && data.keys().hasAll(base)
           && validMonth(data.month)
           && data.name is string && data.name.size() > 0 && data.name.size() <= 100
           && data.cents is int && data.cents > 0 && data.cents <= 99999999999
@@ -23,7 +35,7 @@ service cloud.firestore {
           );
       }
       allow read, delete: if owner();
-      allow create, update: if owner() && validEntry();
+      allow create, update: if owner() && (validExclusion() || validEntry());
     }
 
     match /users/{uid}/expenses/{expenseId} {

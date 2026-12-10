@@ -63,11 +63,11 @@ export function BudgetForm({ income, month, saving, mutate }) {
   </section>;
 }
 
-export function BudgetEntries({ income, entries, saving, mutate }) {
+export function BudgetEntries({ income, entries, excluded = [], month, saving, mutate }) {
   const currentMonth = monthKey();
   return <section className="card">
     <h2>{income ? 'Proventos do mês' : 'Contas recorrentes e parcelas'}</h2>
-    {entries.length === 0 && <p className="hint">Nenhum lançamento.</p>}
+    {entries.length === 0 && excluded.length === 0 && <p className="hint">Nenhum lançamento.</p>}
     {entries.map(entry => <div className="row budget-row" key={entry.id}>
       <div className="desc">
         <strong>{entry.name}</strong>
@@ -87,9 +87,19 @@ export function BudgetEntries({ income, entries, saving, mutate }) {
         onClick={() => mutate(uid => budgetStore.update(uid, entry.id, {
           endMonth: currentMonth,
         }))}>Encerrar recorrência</button>}
+      {!income && <button type="button" className="secondary" disabled={saving}
+        aria-label={'Remover deste mês: ' + entry.name}
+        onClick={() => mutate(uid => budgetStore.excludeMonth(uid, entry.id, month))}>Remover deste mês</button>}
       {entry.kind === 'income' && <button className="delete" disabled={saving}
         aria-label={'Excluir provento ' + entry.name}
         onClick={() => mutate(uid => budgetStore.remove(uid, entry.id))}>×</button>}
+    </div>)}
+    {excluded.map(entry => <div className="row budget-row" key={entry.id}>
+      <div className="desc"><strong>{entry.name}</strong><small>Removido deste mês</small></div>
+      <span className="money">{brl(entry.cents)}</span>
+      <button type="button" className="secondary" disabled={saving}
+        aria-label={'Restaurar neste mês: ' + entry.name}
+        onClick={() => mutate(uid => budgetStore.restoreMonth(uid, entry.id, month))}>Restaurar neste mês</button>
     </div>)}
   </section>;
 }

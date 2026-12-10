@@ -46,3 +46,22 @@ test('valida os três tipos de lançamento do orçamento e restringe o acesso ao
   await assertFails(updateDoc(doc(other, income.path), { cents: 1 }));
   await assertSucceeds(deleteDoc(income));
 });
+
+test('só o proprietário pode remover e restaurar uma ocorrência programada', async () => {
+  const db = env.authenticatedContext('a').firestore();
+  const other = env.authenticatedContext('b').firestore();
+  const recurring = doc(db, 'users/a/budget/recurring');
+  const exclusion = doc(db, 'users/a/budget/skip_recurring_2026-12');
+  const marker = { kind: 'exclusion', entryId: 'recurring', month: '2026-12' };
+  await assertFails(setDoc(exclusion, marker));
+  await assertSucceeds(setDoc(recurring, {
+    name: 'Conta', kind: 'recurring', cents: 1000, month: '2026-12', endMonth: '2026-12',
+  }));
+  await assertFails(setDoc(exclusion, { ...marker, month: '2027-01' }));
+  await assertFails(setDoc(doc(other, exclusion.path), marker));
+  await assertSucceeds(setDoc(exclusion, marker));
+  await assertSucceeds(setDoc(exclusion, marker));
+  await assertFails(getDoc(doc(other, exclusion.path)));
+  await assertSucceeds(deleteDoc(exclusion));
+  await assertSucceeds(getDoc(recurring));
+});

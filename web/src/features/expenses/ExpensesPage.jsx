@@ -128,7 +128,7 @@ export function ExpensesPage({ uid, month, setMonth }) {
         <ExpenseList items={visible} saving={saving} onEdit={setEditing} onRemove={remove} />
         {finances.ready && <>
           <BudgetForm key="scheduled" month={month} saving={finances.saving} mutate={finances.mutate} />
-          <BudgetEntries entries={budget.scheduled} saving={finances.saving} mutate={finances.mutate} />
+          <BudgetEntries entries={budget.scheduled} excluded={budget.excluded} month={month} saving={finances.saving} mutate={finances.mutate} />
         </>}
       </section>
       <ExpenseSummary month={month} items={[...visible, ...budget.scheduled]} />

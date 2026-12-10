@@ -6,7 +6,17 @@ function entries(uid) {
   return collection(db, 'users', uid, 'budget');
 }
 
+function exclusion(uid, entryId, month) {
+  return doc(entries(uid), 'skip_' + entryId + '_' + month);
+}
+
 export const budgetStore = {
+  excludeMonth(uid, entryId, month) {
+    return setDoc(exclusion(uid, entryId, month), { kind: 'exclusion', entryId, month });
+  },
+  restoreMonth(uid, entryId, month) {
+    return deleteDoc(exclusion(uid, entryId, month));
+  },
   subscribe(uid, next, error) {
     return onSnapshot(entries(uid), { includeMetadataChanges: true }, snapshot => {
       next(snapshot.docs.map(document => ({ ...document.data(), id: document.id })), snapshot.metadata);
